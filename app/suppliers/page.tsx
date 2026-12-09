@@ -7,7 +7,7 @@ export default async function SuppliersPage() {
 
   if (supabase) {
     try {
-      const { data } = await supabase.from('suppliers').select('*').eq('is_active', true).order('name_zh').limit(50);
+      const { data } = await supabase.from('suppliers').select('*').eq('is_active', true).order('name_zh').limit(500);
       if (data) suppliers = data;
     } catch {}
   }

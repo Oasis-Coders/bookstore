@@ -2,6 +2,7 @@
 import { revalidatePath } from 'next/cache';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { friendlyDbError } from '@/lib/friendly-error';
+import { fetchNextSupplierCode } from '@/lib/supplier-code';
 import type { ActionResult } from '@/app/books/actions';
 
 // NOTE: server actions return { success, error } instead of throwing.
@@ -13,8 +14,7 @@ const fail = (error: string): ActionResult => ({ success: false, error });
 export async function createSupplier(formData: FormData): Promise<ActionResult> {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return fail('系统未配置');
-  const payload = {
-    code: String(formData.get('code') || '').trim(),
+  const base = {
     name_zh: String(formData.get('name_zh') || '').trim(),
     name_en: String(formData.get('name_en') || '').trim() || null,
     contact_person: String(formData.get('contact_person') || '').trim() || null,
@@ -24,9 +24,27 @@ export async function createSupplier(formData: FormData): Promise<ActionResult> 
     address: String(formData.get('address') || '').trim() || null,
     notes: String(formData.get('notes') || '').trim() || null,
   };
-  if (!payload.code || !payload.name_zh) return fail('代号和中文名必填');
-  const { error } = await supabase.from('suppliers').insert(payload);
-  if (error) {
+  if (!base.name_zh) return fail('中文名必填');
+  // 代号（工单 #21）：留空时系统自动生成简单的两位数字顺序号（01、02、03……）；
+  // 手填了代号就按手填的存。自动生成撞号时重新取号重试。
+  const suppliedCode = String(formData.get('code') || '').trim();
+  const maxAttempts = suppliedCode ? 1 : 5;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    let code = suppliedCode;
+    if (!code) {
+      try {
+        code = await fetchNextSupplierCode(supabase as any);
+      } catch {
+        return fail('生成供应商代号失败，请重试');
+      }
+    }
+    const { error } = await supabase.from('suppliers').insert({ ...base, code });
+    if (!error) {
+      revalidatePath('/suppliers');
+      return ok();
+    }
+    const isDuplicate = error.code === '23505' || String(error.message || '').toLowerCase().includes('duplicate');
+    if (isDuplicate && !suppliedCode && attempt < maxAttempts - 1) continue; // 自动代号撞号，换下一个号再试
     if (error.message.includes('row-level security') || error.code === '42501') {
       const { data: { user } } = await supabase.auth.getUser();
       const { data: roles } = await supabase.from('user_roles').select('roles(name)').eq('user_id', user?.id || '');
@@ -35,8 +53,7 @@ export async function createSupplier(formData: FormData): Promise<ActionResult> 
     }
     return fail(friendlyDbError(error, { duplicate: '供应商代号已存在，请换一个代号' }));
   }
-  revalidatePath('/suppliers');
-  return ok();
+  return fail('供应商代号已存在，请重试');
 }
 export async function updateSupplier(id: string, formData: FormData): Promise<ActionResult> {
   const supabase = await createSupabaseServerClient();

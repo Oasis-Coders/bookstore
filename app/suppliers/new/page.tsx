@@ -48,8 +48,9 @@ export default function NewSupplierPage() {
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-[12px] font-semibold text-cocm-ink">{isZh ? '代号 *' : 'Code *'}</label>
-                <Input name="code" placeholder="SUP-001" required className="mt-1" />
+                <label className="block text-[12px] font-semibold text-cocm-ink">{isZh ? '代号' : 'Code'}</label>
+                <Input name="code" placeholder={isZh ? '留空自动生成，如 01、02…' : 'Auto-generated, e.g. 01, 02…'} className="mt-1" />
+                <p className="mt-1 text-[11px] text-[#5b5f94]">{isZh ? '不用填，系统会按顺序自动生成两位数字代号' : 'Leave blank — a two-digit number is assigned automatically'}</p>
               </div>
               <div>
                 <label className="block text-[12px] font-semibold text-cocm-ink">{isZh ? '付款条件' : 'Payment Terms'}</label>
