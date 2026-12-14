@@ -11,3 +11,15 @@ export function resolvePaymentStatusAfterMethodChange(
   if (newMethod !== '' && currentStatus === 'pending') return 'paid';
   return currentStatus;
 }
+
+// 工单 #22：最近销售里支付方式的标示规则——
+// 只有「未选」（payment_method 为空）才用红色提醒；已选的支付方式用绿色。
+export type PaymentMethodTone = 'danger' | 'success';
+
+export function paymentMethodTone(paymentMethod?: string | null): PaymentMethodTone {
+  return paymentMethod ? 'success' : 'danger';
+}
+
+export function isPaymentMethodUnchosen(paymentMethod?: string | null): boolean {
+  return paymentMethodTone(paymentMethod) === 'danger';
+}

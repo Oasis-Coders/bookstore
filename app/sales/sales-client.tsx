@@ -11,6 +11,7 @@ import { AppShell } from '@/components/layout/app-shell';
 import { BookAutocomplete } from '@/components/ui/book-autocomplete';
 import { useT } from '@/lib/i18n/use-t';
 import { round2 } from '@/lib/utils';
+import { paymentMethodTone } from '@/lib/sale-payment';
 import { createSale } from './actions';
 
 type CartItem = { id: string; title: string; qty: number; price: number; shelf_position?: string; sku?: string; stock?: number };
@@ -379,6 +380,9 @@ export function SalesClient({ books, recentSales, stockMap, isAdmin, canEdit, ed
                 const pm = s.payment_method
                   ? (PAYMENT_LABELS[String(s.payment_method)] || { zh: String(s.payment_method), en: String(s.payment_method) })
                   : { zh: '未选', en: 'Not chosen' };
+                // #22: 只有「未选」用红色提醒，已选的支付方式用绿色
+                const pmTone = paymentMethodTone(s.payment_method);
+                const pmTextClass = pmTone === 'danger' ? 'font-semibold text-red-600' : 'font-semibold text-green-700';
                 // 2A: 混合明细
                 const mixArr = Array.isArray(s.payment_mix) ? s.payment_mix : [];
                 const mixText = mixArr.map((m: any) => {
@@ -389,13 +393,13 @@ export function SalesClient({ books, recentSales, stockMap, isAdmin, canEdit, ed
                 <div key={s.id} role="link" tabIndex={0} onClick={() => goSale(s.id)} onKeyDown={e => { if (e.key === 'Enter') goSale(s.id); }} className="flex items-center justify-between gap-2 rounded-[12px] border border-cocm-ink/5 px-3 py-2 text-[12px] cursor-pointer hover:bg-cocm-paper/60" title={isZh ? '查看发票' : 'View invoice'}>
                   <div className="min-w-0">
                     <p className="font-mono font-semibold text-cocm-red underline decoration-dotted underline-offset-2">{s.sale_number}{editedSet.has(s.id) && <span className="ml-1.5 inline-block rounded-full bg-amber-100 px-1.5 py-0.5 align-middle font-sans text-[10px] font-semibold text-amber-800 no-underline">📌{isZh ? '已改单' : 'Edited'}</span>}</p>
-                    <p className="text-[11px] text-[#5b5f94]">{s.sold_at} • {isZh ? pm.zh : pm.en}{s.payment_status === 'pending' ? (isZh ? '（待付）' : ' (pending)') : ''} {s.customer_name ? `• ${s.customer_name}` : ''}</p>
+                    <p className="text-[11px] text-[#5b5f94]">{s.sold_at} • <span className={pmTextClass}>{isZh ? pm.zh : pm.en}</span>{s.payment_status === 'pending' ? (isZh ? '（待付）' : ' (pending)') : ''} {s.customer_name ? `• ${s.customer_name}` : ''}</p>
                     {mixText && <p className="text-[11px] text-cocm-ink">{mixText}</p>}
                   </div>
                   <div className="text-right flex shrink-0 items-center gap-2" onClick={e => e.stopPropagation()}>
                     <div>
                       <p>£{net.toFixed(2)}</p>
-                      <Badge variant="active" className="text-[10px]">{isZh ? pm.zh : pm.en}</Badge>
+                      <Badge variant={pmTone === 'danger' ? 'active' : 'default'} className={pmTone === 'danger' ? 'text-[10px]' : 'text-[10px] bg-green-100 text-green-800'}>{isZh ? pm.zh : pm.en}</Badge>
                     </div>
                     <Button size="sm" variant="ghost" className="h-7 text-[10px]" onClick={() => handlePrintInvoice(s)}>{isZh ? '发票' : 'Invoice'}</Button>
                     {(canEdit ?? isAdmin) && <Button size="sm" variant="ghost" className="h-7 text-[10px] text-cocm-red" onClick={() => handleEdit(s)}>{isZh ? '改单' : 'Edit'}</Button>}
