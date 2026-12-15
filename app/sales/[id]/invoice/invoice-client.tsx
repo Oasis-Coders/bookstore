@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { formatCalendarDate } from '@/lib/dates';
+import { formatInvoiceNo } from '@/lib/invoice-number';
 
 export function InvoiceClient({ saleId, isAdmin, canEdit }: { saleId: string; isAdmin?: boolean; canEdit?: boolean }) {
   const [id] = useState<string>(saleId);
@@ -71,7 +72,8 @@ export function InvoiceClient({ saleId, isAdmin, canEdit }: { saleId: string; is
   if (error) return <div className="p-10 text-[12px] text-red-600">{isZh ? '找不到发票' : 'Invoice not found'}</div>;
   if (!sale) return <div className="p-10 text-[12px]">{isZh ? '未找到' : 'Not found'}</div>;
 
-  const invoiceNo = sale.sale_number?.replace(/^C/, '').replace(/^SAL-/, '') || sale.id.slice(0,6);
+  // 发票编号保留销售单号原样（含 C 前缀，如 C260001；工单 #23）。
+  const invoiceNo = formatInvoiceNo(sale.sale_number, sale.id);
   // sale_date 是纯 YYYY-MM-DD 日历日期：用 formatCalendarDate 按 UTC 格式化，
   // 避免本地时区把它显示成前一天（工单 #25）。
   const purchaseDate = sale.sale_date
