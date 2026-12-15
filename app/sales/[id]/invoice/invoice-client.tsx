@@ -121,18 +121,15 @@ export function InvoiceClient({ saleId, isAdmin, canEdit }: { saleId: string; is
 
   return (
     <div className="min-h-screen bg-white text-[#1a1c40] print:bg-white">
-      <style>{`@media print { .no-print { display:none } body { -webkit-print-color-adjust: exact } }`}</style>
-      <div className="mx-auto max-w-[820px] p-6 sm:p-10 font-serif">
-        <div className="flex justify-between items-start border-b-2 border-cocm-ink pb-5">
+      <style>{`@page { size: A4; margin: 10mm 12mm; } @media print { .no-print { display:none } body { -webkit-print-color-adjust: exact } }`}</style>
+      <div className="mx-auto max-w-[820px] p-4 sm:p-6 print:p-0 font-serif">
+        <div className="flex justify-between items-start border-b-2 border-cocm-ink pb-3 print:pb-2">
           <div>
-            <h1 className="text-[22px] font-bold tracking-tight">COCM Bookshop</h1>
-            <p className="text-[11px] text-[#6d72a0] mt-1">活水书房</p>
-            <div className="mt-2 text-[10.5px] leading-relaxed text-[#7e84ad]">
+            <h1 className="text-[20px] print:text-[18px] font-bold tracking-tight">COCM Bookshop <span className="text-[13px] print:text-[12px] font-semibold text-[#6d72a0]">活水书房</span></h1>
+            <div className="mt-1 text-[10px] print:text-[9.5px] leading-snug text-[#7e84ad]">
               <p>Address: 2 Padstow Avenue, Milton Keynes, MK6 2ES</p>
-              <p>Website: https://shop.cocm.org.uk/</p>
-              <p>Email: bookroom@cocm.org.uk</p>
-              <p>UK Charity No: 1135892</p>
-              <p>Company No: 7106567</p>
+              <p>Website: https://shop.cocm.org.uk/ · Email: bookroom@cocm.org.uk</p>
+              <p>UK Charity No: 1135892 · Company No: 7106567</p>
             </div>
           </div>
           <div className="text-right">
@@ -142,7 +139,7 @@ export function InvoiceClient({ saleId, isAdmin, canEdit }: { saleId: string; is
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-8 text-[12px]">
+        <div className="mt-4 print:mt-3 grid grid-cols-2 gap-8 text-[12px] print:text-[11px]">
           <div>
             <p className="text-[11px] text-[#7e84ad] uppercase tracking-widest">{isZh ? '购买日期' : 'Purchase Date'}</p>
             <p className="mt-1">{purchaseDate}</p>
@@ -156,52 +153,52 @@ export function InvoiceClient({ saleId, isAdmin, canEdit }: { saleId: string; is
           </div>
         </div>
 
-        <div className="mt-8 border border-cocm-ink/20 rounded-[8px] overflow-hidden">
-          <table className="w-full text-[12px] border-collapse">
+        <div className="mt-5 print:mt-3 border border-cocm-ink/20 rounded-[8px] overflow-hidden">
+          <table className="w-full text-[12px] print:text-[11px] border-collapse">
             <thead>
               <tr className="bg-[#f6f3ee] text-left text-[11px] text-[#6d72a0]">
-                <th className="py-2.5 px-3 font-semibold w-[32px]">#</th>
-                <th className="py-2.5 px-2 font-semibold w-[70px]">{isZh ? 'CAT/代号' : 'CAT'}</th>
-                <th className="py-2.5 px-3 font-semibold">{isZh ? '书名' : 'Book Name'}</th>
-                <th className="py-2.5 px-2 font-semibold text-right w-[52px]">{isZh ? '数量' : 'Qty'}</th>
-                <th className="py-2.5 px-2 font-semibold text-right w-[72px]">{isZh ? '单价' : 'Price £'}</th>
-                <th className="py-2.5 px-2 font-semibold text-right w-[64px]">{isZh ? '折扣' : 'Disc.'}</th>
-                <th className="py-2.5 px-3 font-semibold text-right w-[88px]">{isZh ? '小计' : 'Subtotal £'}</th>
+                <th className="py-1.5 print:py-1 px-3 font-semibold w-[32px]">#</th>
+                <th className="py-1.5 print:py-1 px-2 font-semibold w-[70px]">{isZh ? 'CAT/代号' : 'CAT'}</th>
+                <th className="py-1.5 print:py-1 px-3 font-semibold">{isZh ? '书名' : 'Book Name'}</th>
+                <th className="py-1.5 print:py-1 px-2 font-semibold text-right w-[52px]">{isZh ? '数量' : 'Qty'}</th>
+                <th className="py-1.5 print:py-1 px-2 font-semibold text-right w-[72px]">{isZh ? '单价' : 'Price £'}</th>
+                <th className="py-1.5 print:py-1 px-2 font-semibold text-right w-[64px]">{isZh ? '折扣' : 'Disc.'}</th>
+                <th className="py-1.5 print:py-1 px-3 font-semibold text-right w-[88px]">{isZh ? '小计' : 'Subtotal £'}</th>
               </tr>
             </thead>
             <tbody>
               {enriched.length === 0 && <tr><td colSpan={7} className="py-8 text-center text-[#9aa0bd]">{isZh ? '本次销售无商品' : 'No items in this sale'}</td></tr>}
               {enriched.map((e:any)=>(
                 <tr key={e.idx} className="border-t border-[#ece8e0]">
-                  <td className="py-2.5 px-3">{e.idx}</td>
-                  <td className="py-2.5 px-2 font-mono text-[11px]">{e.cat}</td>
-                  <td className="py-2.5 px-3">{e.title}</td>
-                  <td className="py-2.5 px-2 text-right">{e.qty}</td>
-                  <td className="py-2.5 px-2 text-right tabular-nums">{fmtGBP(e.unit)}</td>
-                  <td className="py-2.5 px-2 text-right tabular-nums">{e.discPct>0 ? `${e.discPct}%` : (e.discAmt>0 ? fmtGBP(e.discAmt) : '-')}</td>
-                  <td className="py-2.5 px-3 text-right tabular-nums font-medium">{fmtGBP(e.net)}</td>
+                  <td className="py-1.5 print:py-1 px-3">{e.idx}</td>
+                  <td className="py-1.5 print:py-1 px-2 font-mono text-[11px]">{e.cat}</td>
+                  <td className="py-1.5 print:py-1 px-3">{e.title}</td>
+                  <td className="py-1.5 print:py-1 px-2 text-right">{e.qty}</td>
+                  <td className="py-1.5 print:py-1 px-2 text-right tabular-nums">{fmtGBP(e.unit)}</td>
+                  <td className="py-1.5 print:py-1 px-2 text-right tabular-nums">{e.discPct>0 ? `${e.discPct}%` : (e.discAmt>0 ? fmtGBP(e.discAmt) : '-')}</td>
+                  <td className="py-1.5 print:py-1 px-3 text-right tabular-nums font-medium">{fmtGBP(e.net)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <div className="mt-4 flex justify-end">
-          <div className="w-[280px] text-[12.5px] space-y-2">
+        <div className="mt-3 print:mt-2 flex justify-end">
+          <div className="w-[280px] text-[12.5px] print:text-[12px] space-y-2 print:space-y-1">
             <div className="flex justify-between py-1"><span className="text-[#6d72a0]">{isZh ? '图书小计' : 'Book Subtotal'}</span><span className="font-medium tabular-nums">{fmtGBP(displayBookSubtotal)}</span></div>
             {globalDisc > 0 && enriched.every((e:any)=>e.discAmt===0) && (
               <div className="flex justify-between py-1 text-cocm-red"><span>{isZh ? '折扣' : 'Discount'} {totalGross>0 ? `${Math.round(globalDisc/totalGross*100)}%` : ''}</span><span className="tabular-nums">-{fmtGBP(globalDisc)}</span></div>
             )}
             <div className="flex justify-between py-1"><span className="text-[#6d72a0]">{isZh ? '邮费' : 'P & P Cost'}</span><span className="tabular-nums">{fmtGBP(shipping)}</span></div>
-            <div className="flex justify-between py-2 border-t-2 border-cocm-ink font-bold text-[14px] mt-2 pt-2"><span>{isZh ? '总计：' : 'Total:'}</span><span className="tabular-nums">{fmtGBP(total)}</span></div>
+            <div className="flex justify-between py-1.5 print:py-1 border-t-2 border-cocm-ink font-bold text-[14px] print:text-[13px] mt-1 print:mt-0.5"><span>{isZh ? '总计：' : 'Total:'}</span><span className="tabular-nums">{fmtGBP(total)}</span></div>
           </div>
         </div>
 
-        <div className="mt-10 rounded-[10px] bg-cocm-paper border border-[#ece5d6] p-4 text-[11.5px] leading-relaxed text-[#3c4070]">
+        <div className="mt-6 print:mt-3 rounded-[10px] bg-cocm-paper border border-[#ece5d6] p-3 print:p-2 text-[11.5px] print:text-[10.5px] leading-relaxed print:leading-snug text-[#3c4070]">
           <p className="font-semibold text-cocm-ink mb-1">{isZh ? '付款方式' : 'Payment Method'}</p>
           <p>{isZh ? '支票付款：抬头请写 COCM' : 'By cheque: Please make cheque payable to COCM'}</p>
           <p>{isZh ? '请在支票背面注明发票编号' : 'Please quote Invoice No. on the back of the cheque'}</p>
-          <p className="mt-2">{isZh ? '银行转账：' : 'By bank transfer:'}</p>
+          <p className="mt-1 print:mt-0.5">{isZh ? '银行转账：' : 'By bank transfer:'}</p>
           <p>{isZh ? '账户名：COCM' : 'Account name: COCM'}</p>
           <p>{isZh ? '账号：00025186；银行代码：40-52-40' : 'Account no: 00025186 ; Sort code: 40-52-40'}</p>
           <p>{isZh ? '转账时请以发票编号作为备注。' : 'Please quote your invoice number as reference when transferring payment.'}</p>
