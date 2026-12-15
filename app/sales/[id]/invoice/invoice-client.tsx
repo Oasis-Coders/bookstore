@@ -127,6 +127,13 @@ export function InvoiceClient({ saleId, isAdmin, canEdit }: { saleId: string; is
           <div>
             <h1 className="text-[22px] font-bold tracking-tight">COCM Bookshop</h1>
             <p className="text-[11px] text-[#6d72a0] mt-1">活水书房</p>
+            <div className="mt-2 text-[10.5px] leading-relaxed text-[#7e84ad]">
+              <p>Address: 2 Padstow Avenue, Milton Keynes, MK6 2ES</p>
+              <p>Website: https://shop.cocm.org.uk/</p>
+              <p>Email: bookroom@cocm.org.uk</p>
+              <p>UK Charity No: 1135892</p>
+              <p>Company No: 7106567</p>
+            </div>
           </div>
           <div className="text-right">
             <p className="text-[11px] text-[#7e84ad] uppercase tracking-widest">{isZh ? '发票编号' : 'Invoice No'}</p>
